@@ -415,6 +415,7 @@
       </div>
       <div class="field"><label>Keterangan / Nama Peminjam</label><input type="text" class="input" id="editTxKet" /></div>
       <button class="btn-mint" id="btnSaveEditTx" onclick="simpanEditTransaksi()">Update Data</button>
+      <button class="btn-danger-sm" style="width:100%;margin-top:8px;padding:11px;" id="btnHapusTx" onclick="hapusTransaksi()">Hapus Transaksi</button>
     </div>
   </div>
 
@@ -769,6 +770,27 @@
       btn.disabled = false; btn.textContent = "Update Data";
       document.getElementById("modalEditTx").classList.remove("open");
       await muatData();
+    }
+
+    async function hapusTransaksi() {
+      const rowNum = Number(document.getElementById("editTxRow").value);
+      const t = txByRow[rowNum];
+      if (!t || !confirm(`Hapus "${t.keterangan}" ${rp(t.nominal)}? Tidak bisa dibatalkan.`)) return;
+      const btn = document.getElementById("btnHapusTx");
+      btn.disabled = true; btn.textContent = "Menghapus...";
+      try {
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete_tx", rowNum, nominal: t.nominal, keteranganLama: t.keterangan })
+        });
+        const out = await res.json();
+        if (out.status !== "ok") alert(out.message || "Gagal menghapus.");
+        document.getElementById("modalEditTx").classList.remove("open");
+        await muatData();
+      } finally {
+        btn.disabled = false; btn.textContent = "Hapus Transaksi";
+      }
     }
 
     // --- LAPORAN MINGGUAN, BULANAN, TAHUNAN + DIAGRAM ---
@@ -1175,4 +1197,3 @@
   </script>
 </body>
 </html>
-
